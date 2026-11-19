@@ -3,7 +3,6 @@ package com.devnguyen.Lab2.controller;
 import com.devnguyen.Lab2.dto.BookStatisticsDTO;
 import com.devnguyen.Lab2.dto.BorrowingHistoryDTO;
 import com.devnguyen.Lab2.service.BorrowingRecordService;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/borrowing-records")
@@ -24,20 +24,14 @@ public class BorrowingRecordController {
         this.borrowingRecordService = borrowingRecordService;
     }
 
-    /**
-     * API thực hiện mượn sách
-     * POST /api/v1/borrowing/borrow?studentId=1&bookId=3
-     */
     @PostMapping("/borrow")
     public ResponseEntity<String> borrowBook(@RequestParam Integer studentId, @RequestParam Integer bookId) {
         try {
             borrowingRecordService.borrowBook(studentId, bookId);
             return ResponseEntity.ok("Borrow book successfully!");
         } catch (IllegalStateException e) {
-            // Lỗi hết sách hoặc trạng thái không hợp lệ
             return ResponseEntity.badRequest().body("Failed: " + e.getMessage());
         } catch (RuntimeException e) {
-            // Lỗi không tìm thấy Sách / Sinh viên
             return ResponseEntity.internalServerError().body("Error: " + e.getMessage());
         }
     }
@@ -51,5 +45,29 @@ public class BorrowingRecordController {
     public List<BookStatisticsDTO> getFrequentBooks(
             @RequestParam(defaultValue = "10") int limit) {
         return borrowingRecordService.getTopFrequentlyBorrowedBooks(limit);
+    }
+
+    // ================= PART 3 ENDPOINTS =================
+
+    @PostMapping("/notify-sync")
+    public String notifySync() {
+        borrowingRecordService.sendNotificationSync(1);
+        return "Notification sent synchronously";
+    }
+
+    @PostMapping("/notify-async")
+    public String notifyAsync() {
+        borrowingRecordService.sendNotificationAsync(1);
+        return "Notification queued asynchronously";
+    }
+
+    @GetMapping("/report/single-thread")
+    public Map<String, Object> getReportSingleThread() {
+        return borrowingRecordService.generateReportSingleThread();
+    }
+
+    @GetMapping("/report/multi-thread")
+    public Map<String, Object> getReportMultiThread() throws Exception {
+        return borrowingRecordService.generateReportMultiThread();
     }
 }

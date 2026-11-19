@@ -1,29 +1,32 @@
 package com.devnguyen.Lab2.service;
 
-import org.springframework.stereotype.Service;
+import com.devnguyen.Lab2.dto.BookSearchDTO;
 import com.devnguyen.Lab2.repository.BookRepository;
-
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-
-import com.devnguyen.Lab2.dto.BookSearchDTO;
-import java.util.*;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
 
 @Service
 public class BookService {
     private final BookRepository bookRepository;
-    @PersistenceContext // Hoặc tiêm qua Constructor
+    
+    @PersistenceContext
     private EntityManager entityManager;
 
     public BookService(BookRepository bookRepository) {
         this.bookRepository = bookRepository;
     }
 
-    public List<BookSearchDTO> findBooksByTitle(String title) {
-        return bookRepository.findByTitleOptimized(title);
+    @Cacheable(value = "booksByTitle", key = "#title + '-' + #page + '-' + #size")
+    public Page<BookSearchDTO> findBooksByTitle(String title, int page, int size) {
+        return bookRepository.findByTitleOptimized(title, PageRequest.of(page, size));
     }
 
-    public List<BookSearchDTO> findBooksByAuthor(String author) {
-        return bookRepository.findByAuthorOptimized(author);
+    @Cacheable(value = "booksByAuthor", key = "#author + '-' + #page + '-' + #size")
+    public Page<BookSearchDTO> findBooksByAuthor(String author, int page, int size) {
+        return bookRepository.findByAuthorOptimized(author, PageRequest.of(page, size));
     }
 }
