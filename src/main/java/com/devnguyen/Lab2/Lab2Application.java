@@ -3,9 +3,7 @@ package com.devnguyen.Lab2;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
-import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.EnableAsync;
@@ -23,11 +21,6 @@ public class Lab2Application {
 
     public static void main(String[] args) {
         SpringApplication.run(Lab2Application.class, args);
-    }
-
-    @Bean
-    public CacheManager cacheManager() {
-        return new ConcurrentMapCacheManager("booksByTitle", "booksByAuthor");
     }
 
     @Bean(name = "taskExecutor")

@@ -1,0 +1,3 @@
+"Mode","Requests","Workers","MeanResponseMs","MedianResponseMs","ThroughputRequestsS","HibernateStatements"
+"No cache","100","20","745.27","910.45","16.75","202"
+"Caffeine cache","100","20","912.07","972.24","14.19","2"
